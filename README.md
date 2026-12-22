@@ -43,6 +43,13 @@ unavailable information rather than sample or zero readings.
 
 `PUBLIC_URL=http://localhost:3000` works for laptop previews. Set it to a LAN or
 public address reachable by phones before testing QR codes on a physical display.
+Every push to `main` is tested, built and published by GitHub Actions as
+`ghcr.io/mwit-msc/digital-signage:latest`. To deploy it on the server:
+
+```sh
+docker compose pull && docker compose up -d --no-build
+```
+
 After editing `.env`, recreate the container: `docker compose up -d --force-recreate`.
 
 `displays.json` defines up to ten profiles. Each has `id`, `title`, `kind`

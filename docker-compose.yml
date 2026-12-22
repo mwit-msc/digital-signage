@@ -1,5 +1,6 @@
 services:
   digital-signage:
+    image: ghcr.io/mwit-msc/digital-signage:latest
     build: .
     container_name: digital-signage
     # Keep the signage running 24/7 - survives crashes and host reboots
