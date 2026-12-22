@@ -26,6 +26,24 @@ test('renderer coalesces requests and retains a completed frame after capture fa
     } finally { await renderer.close(); }
 });
 
+test('Chromium starts on the first request and closes when no panel is asking', async () => {
+    let now = Date.parse('2026-12-22T03:00:00Z'), launches = 0, closes = 0;
+    const env = { SIGNAGE_DEMO: 'true' };
+    const { displays } = loadDisplays(env);
+    const launch = async () => { launches++; return { isConnected: () => true, close: async () => { closes++; }, newContext: async () => ({ route: async () => {}, close: async () => {}, newPage: async () => ({ setDefaultTimeout() {}, setContent: async () => {}, waitForFunction: async () => {}, evaluate: async () => true, screenshot: async () => Buffer.from('png') }) }) }; };
+    const renderer = createRenderer({ sources: createSources({ env, now: () => now }), displays, env, now: () => now, launch, refreshMs: 20, idleMs: 100 });
+    const settle = () => new Promise(resolve => setTimeout(resolve, 80));
+    try {
+        renderer.start(); await settle();
+        assert.equal(launches, 0);
+        const first = await renderer.get(displays[0]);
+        await settle(); assert.equal(closes, 0);
+        now += 1000; await settle(); assert.equal(closes, 1);
+        assert.notEqual((await renderer.get(displays[0])).generatedAt, first.generatedAt);
+        assert.equal(launches, 2);
+    } finally { await renderer.close(); }
+});
+
 test('real PNG rendering, script-free board, and player recovery without accumulating image URLs', async () => {
     const env = { SIGNAGE_DEMO: 'true', CHROMIUM_PATH: process.env.CHROMIUM_PATH || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/chromium') };
     const { displays } = loadDisplays(env);

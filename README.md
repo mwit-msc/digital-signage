@@ -75,7 +75,7 @@ The compose service mounts `displays.json`; restart it after configuration edits
 | `/preview/:id` | Labelled HTML samples; add `?aqi=180&code=95` to try haze, rain or storm scenes |
 | `/api/displays/:id/state` | Sanitized display data, no credentials |
 | `/api/air-quality`, `/api/weather`, `/api/time` | Existing integration routes |
-| `/health` | Process health, frame count, age and latest renderer failure |
+| `/health` | Process health (frames are drawn on request, so 0 is normal), frame count, age and latest renderer failure |
 | `/` | Live page: same board with a ticking clock, photo slideshow and refresh every minute |
 | `/legacy` | Redirects to `/` |
 
