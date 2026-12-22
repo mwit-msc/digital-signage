@@ -36,7 +36,7 @@ unavailable information rather than sample or zero readings.
 | `PUBLIC_URL` | Phone-reachable public origin encoded in QR codes |
 | `IQAIR_KEY` | IQAir credential; without it AQI and PM2.5 come from Open-Meteo's CAMS model |
 | `MWIT_LINK_API` | MWIT-Link origin, e.g. `https://api.mwit.link` |
-| `MWIT_LINK_API_KEY` | Server-only system API key |
+| `MWIT_LINK_API_KEY` | Server-only system API key; without it schedule screens show the weather board |
 | `CHROMIUM_PATH` | Chrome/Chromium executable; supplied by Docker |
 | `SIGNAGE_DEMO` | `true` explicitly enables labelled samples on live routes; default false |
 | `DISPLAYS_FILE` | Optional alternative to `displays.json` |

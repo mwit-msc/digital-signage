@@ -4,6 +4,7 @@ const { createCache, createSources, sanitizeSnapshot, projectSnapshot, schoolVie
 const { renderBoard, renderPlayer, renderDetails } = require('../lib/templates');
 
 const { albumAt } = require('../lib/photos');
+const { loadDisplays } = require('../server');
 
 const nowAt = Date.parse('2026-10-05T13:30:00+07:00');
 const display = { id: 'classroom', title: 'ตารางเรียน', kind: 'schedule', profile: 'distance', detailUrl: 'http://localhost:3000/details/classroom' };
@@ -155,4 +156,11 @@ test('HTML escapes feed text, renders real QR, and contains no dashboard JavaScr
     assert.match(await renderBoard(state, display, { live: true }), /<script src="\/live\.js">/);
     const player = renderPlayer(display);
     assert.match(player, /revokeObjectURL/); assert.match(player, /X-Frame-Age-Seconds/);
+});
+
+test('schedule screens show conditions until the MWIT-LINK key is set', () => {
+    const kinds = env => loadDisplays(env).displays.map(d => d.kind);
+    assert.deepEqual(kinds({ MWIT_LINK_API: 'https://api.example' }), ['conditions', 'conditions', 'conditions']);
+    assert.deepEqual(new Set(loadDisplays({}).displays.map(d => d.title)).size, 1);
+    assert.deepEqual(kinds({ MWIT_LINK_API: 'https://api.example', MWIT_LINK_API_KEY: 'test' }), ['conditions', 'schedule', 'schedule']);
 });

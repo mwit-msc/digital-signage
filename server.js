@@ -21,12 +21,16 @@ function loadDisplays(env) {
         return { ...d, title: String(d.title || 'MWIT').slice(0, 100), detailUrl: detailUrl.toString() };
     });
     const classroomIds = [...new Set(displays.map(d => d.classroomId).filter(Boolean))];
-    return { displays, sourceEnv: { ...env, MWIT_LINK_CLASSROOM_IDS: classroomIds.join(',') } };
+    // Without the MWIT-LINK feed there is no timetable to show, so those screens show conditions.
+    const hasSchedule = env.SIGNAGE_DEMO === 'true' || !!(env.MWIT_LINK_API && env.MWIT_LINK_API_KEY);
+    const title = displays.find(d => d.kind === 'conditions')?.title || 'รายงานสภาพอากาศ';
+    const active = hasSchedule ? displays : displays.map(d => d.kind === 'schedule' ? { ...d, kind: 'conditions', title } : d);
+    return { displays: active, configured: displays, sourceEnv: { ...env, MWIT_LINK_CLASSROOM_IDS: classroomIds.join(',') } };
 }
 
 function createApp({ env = process.env, sources, renderer, now = Date.now } = {}) {
     const app = express();
-    const { displays, sourceEnv } = loadDisplays(env);
+    const { displays, configured, sourceEnv } = loadDisplays(env);
     sources ||= createSources({ env: sourceEnv, now });
     renderer ||= createRenderer({ sources, displays, env, now });
     const previews = createSources({ env: { SIGNAGE_DEMO: 'true' }, now });
@@ -34,8 +38,8 @@ function createApp({ env = process.env, sources, renderer, now = Date.now } = {}
     app.use(cors());
     app.use(compression());
     app.use((req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
-    const find = (req, res) => {
-        const display = displays.find(d => d.id === req.params.id);
+    const find = (req, res, list = displays) => {
+        const display = list.find(d => d.id === req.params.id);
         if (!display) res.status(404).json({ error: 'Unknown display' });
         return display;
     };
@@ -77,7 +81,7 @@ function createApp({ env = process.env, sources, renderer, now = Date.now } = {}
         return state;
     }
     app.get('/preview/:id', async (req, res) => {
-        const display = find(req, res); if (!display) return;
+        const display = find(req, res, configured); if (!display) return;
         res.set('Cache-Control', 'no-store').type('html').send(await renderBoard(await previewState(display, req.query), display, { refresh: true }));
     });
     // Consistent fresh/cached shape for existing consumers.
