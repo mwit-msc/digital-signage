@@ -1,5 +1,5 @@
 [
-  { "id": "campus", "title": "อากาศวันนี้", "profile": "distance", "kind": "conditions" },
+  { "id": "campus", "title": "รายงานสภาพอากาศ", "profile": "distance", "kind": "conditions" },
   { "id": "classroom", "title": "ตารางเรียนและกิจกรรม", "profile": "distance", "kind": "schedule", "mwitLinkUrl": "https://mwit.link/services/schedule" },
   { "id": "walkway", "title": "ตารางเรียนและกิจกรรม", "profile": "walkway", "kind": "schedule", "mwitLinkUrl": "https://mwit.link/services/schedule" }
 ]

@@ -74,8 +74,7 @@ The compose service mounts `displays.json`; restart it after configuration edits
 
 ## Photos
 
-The school emblem (`static/assets/school.webp`) comes from mwit.ac.th and belongs
-to Mahidol Wittayanusorn School. Campus photos by @mumnai_mwit live in `static/assets/campus` as 1920x1080 WebP,
+Campus photos by @mumnai_mwit live in `static/assets/campus` as 1920x1080 WebP,
 already softened (`gblur=sigma=5` at 2880x1620, then downscaled) so panels do not
 have to blur them.
 Files named `day-*` show from 06:00 to 17:00 and `evening-*` for the rest of the
