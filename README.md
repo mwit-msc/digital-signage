@@ -1,85 +1,129 @@
-# Digital Signage
+# MWIT Digital Signage
 
-[![DigitalOcean](https://img.shields.io/badge/Deployed%20on-DigitalOcean-0080FF?logo=digitalocean)](https://www.digitalocean.com)
-[![Docker](https://img.shields.io/badge/Container-Docker-2496ED?logo=docker)](https://www.docker.com)
-[![Bun](https://img.shields.io/badge/Runtime-Bun-000000?logo=bun)](https://bun.sh)
-[![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?logo=express)](https://expressjs.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+A Thai conditions and school schedule board for landscape displays. The server
+renders 1920x1080 PNGs; the panel runs a small ES5 image player. A script-free,
+server-rendered HTML board is also available.
 
-A digital signage application displaying real-time air quality and weather information for MWIT, powered by IQAir and Open-Meteo APIs.
+## Run locally
 
-## Features
-
-- **Real-time Data** - Live air quality (AQI) from IQAir and weather from Open-Meteo
-- **Thai Language Support** - Full Thai language interface
-- **Seasonal Theme** - Winter decorations (snowflakes/frost) Dec-Feb
-- **Smart Caching** - 30-min AQI / 15-min weather cache, serves stale data on API failure
-- **Fully Self-Hosted Assets** - Tailwind CSS, Twemoji, and fonts are vendored; no external CDN needed at runtime
-- **LG webOS Signage Compatible** - Tested target: webOS Signage 6.0 / 6.1 (Chromium 79)
-
-## Tech Stack
-
-- Bun runtime + Express.js 5
-- Vanilla JavaScript (ES5)
-- Tailwind CSS 2.2.19 (self-hosted)
-- IQAir API + Open-Meteo API
-
-## Quick Start
-
-```bash
-cp .env.example .env      # then edit .env and set IQAIR_KEY
+```sh
+cp .env.example .env
 bun install
-bun start                 # or: bun run dev  (auto-reload)
+bun start
 ```
 
-Open http://localhost:3000
+Local rendering uses installed Google Chrome on macOS, or
+`CHROMIUM_PATH` for another installation. Docker includes Chromium:
 
-## Docker
-
-```bash
-cp .env.example .env      # set IQAIR_KEY
+```sh
 docker compose up -d --build
 ```
 
-The container runs as a non-root user, restarts automatically (`unless-stopped`),
-and includes a healthcheck against `/api/time`.
+Open http://localhost:3000. For clearly labelled sample layouts:
 
-Without compose:
+- http://localhost:3000/preview/campus: conditions board
+- http://localhost:3000/preview/classroom: distant timetable
+- http://localhost:3000/preview/walkway: approachable timetable
 
-```bash
-docker build -t digital-signage .
-docker run -d --name digital-signage -p 3000:3000 --env-file .env --restart unless-stopped digital-signage
+Preview data is separate from the live routes. Missing API credentials show
+unavailable information rather than sample or zero readings.
+
+## Configuration
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | HTTP port, default 3000 |
+| `PUBLIC_URL` | Phone-reachable public origin encoded in QR codes |
+| `IQAIR_KEY` | IQAir credential; without it AQI and PM2.5 come from Open-Meteo's CAMS model |
+| `MWIT_LINK_API` | MWIT-Link origin, e.g. `https://api.mwit.link` |
+| `MWIT_LINK_API_KEY` | Server-only system API key |
+| `CHROMIUM_PATH` | Chrome/Chromium executable; supplied by Docker |
+| `SIGNAGE_DEMO` | `true` explicitly enables labelled samples on live routes; default false |
+| `DISPLAYS_FILE` | Optional alternative to `displays.json` |
+
+`PUBLIC_URL=http://localhost:3000` works for laptop previews. Set it to a LAN or
+public address reachable by phones before testing QR codes on a physical display.
+After editing `.env`, recreate the container: `docker compose up -d --force-recreate`.
+
+`displays.json` defines up to ten profiles. Each has `id`, `title`, `kind`
+(`conditions` or `schedule`) and `profile` (`distance` or `walkway`).
+Optional `detailUrl` overrides the generated QR destination. `mwitLinkUrl` adds
+an authenticated MWIT-Link link to the mobile details page.
+
+For a classroom-specific display, add the real `classroomId` UUID and a readable
+`scopeLabel` to its configuration. The server requests the union of those IDs
+via `classroom_ids`. Without IDs, schedule displays show school calendar events.
+An optional `gradeLevel` filters grade-specific events on general displays.
+The compose service mounts `displays.json`; restart it after configuration edits.
+
+## Routes
+
+| Route | Purpose |
+|---|---|
+| `/display/:id` | Minimal image player, polls every 30 seconds |
+| `/display/:id/frame.png` | Latest server-generated PNG, shared between panels |
+| `/board/:id` | Script-free HTML, refreshes every minute |
+| `/render/:id` | Same HTML without automatic refresh |
+| `/details/:id` | Mobile details with schedule and weather forecast |
+| `/preview/:id` | Labelled HTML samples; add `?aqi=180&code=95` to try haze, rain or storm scenes |
+| `/api/displays/:id/state` | Sanitized display data, no credentials |
+| `/api/air-quality`, `/api/weather`, `/api/time` | Existing integration routes |
+| `/health` | Process health, frame count, age and latest renderer failure |
+| `/` | Live page: same board with a ticking clock, photo slideshow and refresh every minute |
+| `/legacy` | Redirects to `/` |
+
+## Photos
+
+Campus photos by @mumnai_mwit live in `static/assets/campus` as 1920x1080 WebP,
+already softened (`gblur=sigma=5` at 2880x1620, then downscaled) so panels do not
+have to blur them.
+Files named `day-*` show from 06:00 to 17:00 and `evening-*` for the rest of the
+day. The live page changes photo every 30 seconds, rendered boards every 10
+minutes. Restart the server after adding or removing files.
+
+## Data and recovery
+
+MWIT-Link is read at `GET {MWIT_LINK_API}/internal/signage/schedule` with
+`Authorization: Bearer {MWIT_LINK_API_KEY}`. The adapter uses the actual
+`timezone`, `week_start`, `week_end`, `events`, and `classrooms` response.
+It polls once a minute and handles ETag/304. New snapshots replace the previous
+one, so removed events do not linger. No request is sent before a key is configured.
+
+Classroom cells use Bangkok day/bell times; cancelled or moved-out cells never
+become the current class. Generic elective groups remain generic. Holiday,
+term-break and special-schedule information remains visible. School snapshots
+stop being current five minutes after the last successful check or at the end
+of their week.
+
+AQI is fetched at most every 30 minutes and weather every 15 minutes. Upstream
+failures retain recent successful observations with a stale label. Observations
+older than 90 minutes (AQI) or 45 minutes (weather) become unavailable. PM2.5 is
+not inferred from a possibly non-PM2.5 AQI. Rain forecasts select the upcoming
+six hours in Bangkok and can cross midnight.
+
+The renderer serializes captures, coalesces requests and retains its last good
+frame on failure. It uses a fresh browser context for each capture and recycles
+Chromium every 60 frames. It can load only this app's local assets and executes
+no dashboard JavaScript. Only configured display IDs can be rendered.
+
+The player downloads and decodes a replacement before swapping images, retains
+the last frame on failure, revokes old image URLs, and shows an overlay when the
+frame is over two minutes old. It does not repeatedly reload the whole page.
+A fully frozen panel browser still needs device/CMS-level relaunch; run a
+multi-day test on the actual display. Native CMS image scheduling can use the
+PNG route if the CMS supports refreshing remote images.
+
+If a panel reloads or powers on while the server is unreachable, a service worker
+shows the last working page instead of a browser error. Browsers only allow this
+over HTTPS (or localhost), so point panels at an `https://` address.
+
+## Checks
+
+```sh
+bun run test
 ```
 
-## API Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/air-quality` | Air quality (AQI) data, 30-min cache |
-| `GET /api/weather` | Weather data from Open-Meteo, 15-min cache |
-| `GET /api/time` | Current server time (Asia/Bangkok), no cache |
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `IQAIR_KEY` | Yes | Your IQAir API key |
-| `PORT` | No | Server port (default: 3000) |
-
-## LG webOS Signage Deployment
-
-Target hardware: LG webOS Signage 6.0 / 6.1 (e.g. **55UL3J-NP**, SW 04.01.30).
-These panels run a **Chromium 79** browser engine.
-
-1. Host this app on a server reachable from the signage LAN (Docker recommended).
-2. On the display, open **Settings -> URL Launcher** (or use SuperSign CMS) and
-   point it at the server URL, e.g. `http://<server-ip>:3000`.
-3. All front-end assets are self-hosted, so the signage only needs to reach
-   this server - no access to Google Fonts / unpkg / jsDelivr is required.
-
-> The UL3J series is a Full HD (1920x1080) panel. The CSS includes a Full HD
-> layout pass; verify sizing on the actual display and adjust if needed.
-
-## License
-
-[MIT](./LICENSE)
+Tests cover cache coalescing, retries, expiry, API authentication and ETags,
+Bangkok midnight/bell boundaries, removed events, HTML escaping, actual PNG
+capture, script-free HTML and player recovery with bounded image URLs. Browser
+checks require Chrome/Chromium at the configured path.

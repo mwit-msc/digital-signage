@@ -5,13 +5,15 @@
   "main": "server.js",
   "scripts": {
     "start": "bun server.js",
-    "dev": "bun --watch server.js"
+    "dev": "bun --watch server.js",
+    "test": "bun test --parallel --timeout 60000"
   },
   "dependencies": {
-    "compression": "^1.8.1",
+    "compression": "^1.8.2",
     "cors": "^2.8.6",
-    "dotenv": "^16.6.1",
-    "express": "5"
+    "express": "^5.3.0",
+    "playwright-core": "^1.66.1",
+    "qrcode": "^1.5.4"
   },
   "keywords": [
     "digital-signage",
