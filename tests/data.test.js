@@ -118,6 +118,12 @@ test('background scene follows air quality and weather', async () => {
     assert.match(await scene(120, 2), /haze-1/); assert.match(await scene(250, 2), /haze-3/);
     const rain = await scene(60, 61); assert.match(rain, /gloom/); assert.doesNotMatch(rain, /flash/);
     assert.match(await scene(60, 95), /flash/);
+    state.generatedAt = '2026-12-22T03:00:00.000Z'; state.weather.code = 2;
+    assert.match(await renderBoard(state, display), /class="snowman/);
+    state.weather.code = 61;
+    assert.doesNotMatch(await renderBoard(state, display), /class="(snowman|pile)/);
+    state.generatedAt = '2026-07-22T03:00:00.000Z'; state.weather.code = 2;
+    assert.doesNotMatch(await renderBoard(state, display), /class="snow/);
     state.air.category = aqiCategory(40); state.weather.code = 61;
     assert.doesNotMatch(await renderBoard(state, display), /ออกกำลังกายกลางแจ้ง/);
 });

@@ -44,7 +44,7 @@
             // Hourly reload picks up deployments, and only runs while the server answers.
             if (Date.now() - started > 60 * MINUTE) { window.location.reload(); return; }
             var next = new DOMParser().parseFromString(text, 'text/html');
-            ['cards', 'sources', 'scene'].forEach(function (id) {
+            ['cards', 'sources', 'scene', 'ground'].forEach(function (id) {
                 var from = next.getElementById(id);
                 var to = document.getElementById(id);
                 // Skip identical markup so running animations do not restart.
