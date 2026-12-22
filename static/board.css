@@ -102,15 +102,14 @@ h2 > .line { margin-right: .75rem; vertical-align: -.25rem; }
 @keyframes flash { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .4; } 96% { opacity: .08; } }
 @media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }
 
-/* December to February. Behind the cards, so it never covers text. */
-.scene .snow { top: -40rem; height: auto; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M64 70L70.9 71.0M68.0 72.5L67.1 70.4L68.5 68.7M69.5 72.2L68.9 70.7L69.9 69.4M64 70L66.6 76.5M63.8 74.7L65.2 72.9L67.4 73.2M64.8 75.9L65.8 74.5L67.5 74.8M64 70L59.7 75.5M59.8 72.2L62.1 72.5L62.9 74.6M59.3 73.6L61.0 73.9L61.6 75.4M64 70L57.1 69.0M60.0 67.5L60.9 69.6L59.5 71.3M58.5 67.8L59.1 69.3L58.1 70.6M64 70L61.4 63.5M64.2 65.3L62.8 67.1L60.6 66.8M63.2 64.1L62.2 65.5L60.5 65.2M64 70L68.3 64.5M68.2 67.8L65.9 67.5L65.1 65.4M68.7 66.4L67.0 66.1L66.4 64.6' stroke-width='0.9' stroke-opacity='0.8'/%3E%3Cpath d='M214 30L218.6 31.9M216.3 32.4L216.1 30.8L217.3 29.9M217.4 32.5L217.2 31.3L218.2 30.6M214 30L214.7 35.0M213.1 33.2L214.3 32.2L215.8 32.8M213.5 34.2L214.5 33.5L215.6 33.9M214 30L210.1 33.1M210.7 30.8L212.2 31.4L212.4 33.0M210.1 31.7L211.2 32.2L211.4 33.3M214 30L209.4 28.1M211.7 27.6L211.9 29.2L210.7 30.1M210.6 27.5L210.8 28.7L209.8 29.4M214 30L213.3 25.0M214.9 26.8L213.7 27.8L212.2 27.2M214.5 25.8L213.5 26.5L212.4 26.1M214 30L217.9 26.9M217.3 29.2L215.8 28.6L215.6 27.0M217.9 28.3L216.8 27.8L216.6 26.7' stroke-width='0.9' stroke-opacity='0.6'/%3E%3Cpath d='M338 150L346.5 150.0M343.2 152.4L341.8 150.0L343.2 147.6M345.0 151.8L343.9 150.0L345.0 148.2M338 150L342.2 157.4M338.6 155.7L339.9 153.3L342.6 153.3M340.0 156.9L341.0 155.2L343.0 155.2M338 150L333.8 157.4M333.4 153.3L336.1 153.3L337.4 155.7M333.0 155.2L335.0 155.2L336.0 156.9M338 150L329.5 150.0M332.8 147.6L334.2 150.0L332.8 152.4M331.0 148.2L332.1 150.0L331.0 151.8M338 150L333.8 142.6M337.4 144.3L336.1 146.7L333.4 146.7M336.0 143.1L335.0 144.8L333.0 144.8M338 150L342.2 142.6M342.6 146.7L339.9 146.7L338.6 144.3M343.0 144.8L341.0 144.8L340.0 143.1' stroke-width='1.1' stroke-opacity='0.8'/%3E%3Cpath d='M150 214L155.3 215.3M152.9 216.3L152.4 214.6L153.6 213.3M154.1 216.2L153.7 214.9L154.7 214.0M150 214L151.5 219.3M149.5 217.6L150.7 216.4L152.4 216.8M150.1 218.7L151.1 217.7L152.3 218.0M150 214L146.2 218.0M146.6 215.4L148.3 215.8L148.8 217.5M146.0 216.5L147.3 216.8L147.7 218.0M150 214L144.7 212.7M147.1 211.7L147.6 213.4L146.4 214.7M145.9 211.8L146.3 213.1L145.3 214.0M150 214L148.5 208.7M150.5 210.4L149.3 211.6L147.6 211.2M149.9 209.3L148.9 210.3L147.7 210.0M150 214L153.8 210.0M153.4 212.6L151.7 212.2L151.2 210.5M154.0 211.5L152.7 211.2L152.3 210.0' stroke-width='0.9' stroke-opacity='0.6'/%3E%3Cpath d='M270 318L276.2 321.2M272.9 321.7L272.8 319.4L274.7 318.2M274.5 321.9L274.4 320.2L275.8 319.3M270 318L270.4 325.0M268.3 322.4L270.2 321.1L272.2 322.2M268.8 323.8L270.3 322.9L271.8 323.7M270 318L264.1 321.8M265.4 318.7L267.4 319.7L267.5 322.0M264.4 319.9L265.9 320.7L266.0 322.3M270 318L263.8 314.8M267.1 314.3L267.2 316.6L265.3 317.8M265.5 314.1L265.6 315.8L264.2 316.7M270 318L269.6 311.0M271.7 313.6L269.8 314.9L267.8 313.8M271.2 312.2L269.7 313.1L268.2 312.3M270 318L275.9 314.2M274.6 317.3L272.6 316.3L272.5 314.0M275.6 316.1L274.1 315.3L274.0 313.7' stroke-width='0.9' stroke-opacity='0.75'/%3E%3C/svg%3E") 0 0 / 40rem 40rem; animation: snow 22s linear infinite; }
-.scene .snow.far { background-position: 19rem 13rem; opacity: .45; animation-duration: 40s; }
-.pile { position: absolute; top: 50%; left: -.25rem; width: 16rem; height: 3rem; margin-top: -19.75rem; }
-.pile.right { left: auto; right: -.25rem; transform: scaleX(-1); }
-.bank, .pine, .snowman { position: absolute; bottom: 3.5rem; }
-.bank { left: 0; width: 100%; height: 4rem; }
-/* Explicit widths: Chromium 79 does not derive them from an SVG viewBox. */
-.pine { left: 3rem; bottom: 5.25rem; width: 7.5rem; height: 10.3125rem; }
-.pine.sapling { left: 9.75rem; bottom: 5.125rem; width: 5rem; height: 6.875rem; }
-.snowman { right: 13.5rem; bottom: 4.75rem; width: 6.25rem; height: 7.625rem; }
+/* December to February. Flakes fall behind the cards, so they never cover text.
+   Settled snow is rendered by tools/snow.py. */
+.scene .snow { top: -40rem; height: auto; bottom: 0; background: url(/assets/winter/flakes.svg) 0 0 / 120rem 40rem; animation: snow 26s linear infinite; }
+.scene .snow.far { background-image: url(/assets/winter/flakes-far.svg); opacity: .6; animation-duration: 44s; }
+.ledge { position: absolute; top: 50%; left: 0; width: 41rem; height: 3.75rem; margin-top: -20.5rem; }
+.ledge.right { left: auto; right: 0; }
+.wide .ledge { width: 57rem; }
+.wide .ledge.right { width: 35rem; }
+.ground { position: absolute; left: 0; bottom: 3.5rem; width: 100%; height: 3.5rem; }
+#ground:not(:empty) ~ .scan::before { content: ''; position: absolute; top: -1.75rem; left: 0; width: 9rem; height: 2.5rem; background: url(/assets/winter/ledge-9.webp) 0 0 / 100% 100%; }
 @keyframes snow { to { transform: translate3d(0, 40rem, 0); } }
