@@ -15,6 +15,8 @@ body { width: 100vw; height: 100vh; overflow: hidden; position: relative; backgr
 .head { position: absolute; top: 2.5rem; left: 3.5rem; right: 3.5rem; display: flex; justify-content: space-between; align-items: flex-start; }
 .head h1, .clock { font-size: 3.5rem; line-height: 1.35; font-weight: 700; }
 .head p { font-size: 1.5rem; line-height: 1.5; }
+.title { display: flex; align-items: center; }
+.title img { width: auto; height: 6.25rem; margin-right: 1.25rem; }
 .now { text-align: right; flex-shrink: 0; }
 
 .cards { position: absolute; top: 0; bottom: 0; left: 18rem; right: 18rem; display: flex; align-items: center; }
